@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -130,16 +131,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isDashboard = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/dashboard"),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="flex min-h-screen flex-col">
-        <SiteHeader />
+      <div className={isDashboard ? "min-h-screen" : "flex min-h-screen flex-col"}>
+        {!isDashboard ? <SiteHeader /> : null}
         <main className="flex-1">
           <Outlet />
         </main>
-        <SiteFooter />
+        {!isDashboard ? <SiteFooter /> : null}
       </div>
     </QueryClientProvider>
   );
